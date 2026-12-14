@@ -7,7 +7,9 @@ let authorizations = new WeakMap();
 let uses = new WeakSet();
 let settlements = new WeakMap();
 let query = `${ID}.payment`;
-let timeout = 60000;
+let approvalTimeout = 60000;
+let queryTimeout = approvalTimeout + 5000;
+let expiredMessage = "GM approval timed out. No coins or spell slots were spent.";
 
 function setting(key) {
   return game.settings.get(ID, key);
@@ -49,22 +51,24 @@ async function review({ actorUuid, itemId, activityId, cp }) {
   let quote = activity && offer(activity, {});
   if (!quote?.consumed || quote.cp !== cp) return false;
   payment(actor, cp);
-  return approve(actor, quote.item, cp, timeout - 1000);
+  return approve(actor, quote.item, cp, approvalTimeout);
 }
 
 async function allowed({ actor, item, activityId, cp, mode }) {
   if (mode === "auto") return true;
-  if (mode === "caster" || game.user.isGM) return approve(actor, item, cp);
+  if (mode === "caster" || game.user.isGM) return (await approve(actor, item, cp)) === true;
   let gm = game.users.activeGM;
   if (!gm) return decline("No GM is online to authorize this payment.");
   if (!game.user.hasPermission("QUERY_USER")) return decline("The GM must enable Query User permission for payment requests.");
   ui.notifications.info("Arcane Express · Waiting for GM authorization.");
   try {
-    let result = await gm.query(query, { actorUuid: actor.uuid, itemId: item.id, activityId, cp }, { timeout });
+    let result = await gm.query(query, { actorUuid: actor.uuid, itemId: item.id, activityId, cp }, { timeout: queryTimeout });
+    if (result === "timeout") return decline(expiredMessage);
     return result === true || decline("The GM declined or closed the request.");
   } catch (error) {
+    if (/timed out|timeout/i.test(error?.message)) return decline(expiredMessage);
     console.warn("Arcane Express | GM authorization failed", error);
-    return decline("GM authorization timed out or was unavailable. No payment made.");
+    return decline("GM authorization was unavailable. No payment made.");
   }
 }
 

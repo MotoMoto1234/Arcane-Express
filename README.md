@@ -12,7 +12,7 @@ Enable Midi-QOL, its dependencies, and Arcane Express in the world. Leave Midi w
 - **Chromatic Orb** requires its own 50 gp deposit. Open the credit-card button on the actor sheet, choose **Deposit 50 gp**, then cast as often as needed. Trying to cast without coverage opens the account and stops that cast. The deposit stays out of the purse until withdrawn. It cannot cover a second spell.
 - **Withdraw** returns a spell’s full deposit. Each entry follows the spell’s item ID. If you replace or delete a spell, withdraw the old deposit and fund the new copy. Withdraw balances before uninstalling the module.
 
-GM authorization uses Foundry’s Query User permission and an active GM. A GM casting directly gets the prompt locally. A denial, closed prompt, unavailable GM, or expired request stops the cast. The request timeout is 60 seconds. Deposits and withdrawals are separate owner actions.
+GM authorization uses Foundry’s Query User permission and an active GM. A GM casting directly gets the prompt locally. A denial, closed prompt, unavailable GM, or expired request stops the cast. If the GM leaves a player’s request unanswered for 60 seconds, the prompt closes and the player sees “GM approval timed out. No coins or spell slots were spent.” Deposits and withdrawals are separate owner actions.
 
 ## Your Arcane Express card
 

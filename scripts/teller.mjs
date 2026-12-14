@@ -16,6 +16,7 @@ function options(title, width) {
 
 export async function approve(actor, item, cp, timeout) {
   let timer;
+  let expired = false;
   try {
     let choice = await foundry.applications.api.DialogV2.wait({
       ...options("Authorize payment", 420),
@@ -27,10 +28,14 @@ export async function approve(actor, item, cp, timeout) {
         { action: "approve", label: `Approve ${gold(cp)}`, icon: "fa-solid fa-check" }
       ],
       render: (event, dialog) => {
-        if (timeout) timer = setTimeout(() => void dialog.close(), timeout);
+        if (!timeout || timer !== undefined) return;
+        timer = setTimeout(() => {
+          expired = true;
+          void dialog.close();
+        }, timeout);
       }
     });
-    return choice === "approve";
+    return expired ? "timeout" : choice === "approve";
   } finally {
     clearTimeout(timer);
   }
