@@ -1,6 +1,10 @@
+.application.arcane-express,
+.application button.ax-spellbook {
+  --ax-green: #084239;
+}
+
 .application.arcane-express {
   --ax-gold: #ffdb8c;
-  --ax-green: #084239;
   max-width: 96vw;
   border: 1px solid #ae8c51;
 }
@@ -122,20 +126,23 @@
   padding-inline: 10px;
 }
 
-.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"], .ax-tabs button[aria-pressed=true], .ax-add, .ax-save),
-.application .inventory-element .middle button.ax-spellbook,
-.application [data-tab-contents-for=spellbook] button.ax-spellbook {
+.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"], .ax-tabs button[aria-pressed=true], .ax-add, .ax-save) {
   background: var(--ax-green);
   color: #ffedc5;
   border: 1px solid #ae8c51;
 }
 
-.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"], .ax-add, .ax-save):hover,
-.application button.ax-spellbook:hover {
+.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"], .ax-add, .ax-save):hover {
   background: #116451;
 }
 
-.application button.ax-spellbook {
+.application :is(
+  .inventory-element > .middle,
+  [data-tab-contents-for=spellbook] :is(.utility-toolbar, .action-bar)
+) button.ax-spellbook {
+  background: var(--ax-green);
+  color: #ffedc5;
+  border: 1px solid #ae8c51;
   display: inline-grid;
   place-items: center;
   align-self: center;
@@ -145,11 +152,18 @@
   padding: 0;
   border-radius: 5px;
   cursor: pointer;
-}
 
-.application button.ax-spellbook i {
-  margin: 0;
-  color: inherit;
+  & > i {
+    margin: 0;
+    color: inherit;
+    font-size: 14px;
+  }
+
+  &:is(:hover, :focus-visible) {
+    background: #116451;
+    outline: 2px solid #c49d56;
+    outline-offset: 2px;
+  }
 }
 
 .arcane-express :is(.ax-tabs, .ax-heading, .ax-overrides footer) {

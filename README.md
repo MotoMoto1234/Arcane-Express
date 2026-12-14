@@ -22,7 +22,9 @@ The first four digits are always `0020`. The remaining digits come from the acto
 
 ## Spellbook and pricing desk
 
-Use the credit-card button beside the spell filters in the core Spells tab or Tidy 5e’s Spellbook tab. It opens **Spell costs** for that actor. The original sheet header button opens **Spell savings**. Switch views inside the account window. Each user can hide the spellbook button in Arcane Express settings and reopen the sheet. The Tidy integration targets both Classic and Quadrone in 12.5.5.
+Use the emerald credit-card button beside the spell filters in the core Spells tab or Tidy 5e’s Spellbook tab. It opens **Spell costs** for that actor. The original sheet header button opens **Spell savings**. Switch views inside the account window. Each user can hide the spellbook button in Arcane Express settings and reopen the sheet.
+
+The spellbook button supports the core sheet and Tidy 5e 12.5.5 (Classic and Quadrone) with or without Carolingian UI 4.6.10. Hover over the button or focus it with the keyboard to see a gold outline.
 
 **Spell costs** lists directly owned spells with charges, deposits, waived costs or a price that needs review. Expand a row to see the material description and spell identifier. The GM can select **Set override** there or go to **Configure Settings → Arcane Express → Manage spell costs**.
 
