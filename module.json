@@ -1,0 +1,26 @@
+{
+  "id": "arcane-express",
+  "title": "Arcane Express",
+  "description": "<strong>Don't leave the tavern without it!</strong> Pay for consumed spell components from your purse and keep separate deposits for reusable components.",
+  "version": "0.1.0",
+  "authors": [{ "name": "MotoMoto1234" }],
+  "compatibility": { "minimum": "13.351", "verified": "13.351", "maximum": "13" },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": { "minimum": "5.2.5", "verified": "5.2.5", "maximum": "5.99.99" }
+      }
+    ],
+    "requires": [
+      {
+        "id": "midi-qol",
+        "type": "module",
+        "compatibility": { "minimum": "13.0.74", "verified": "13.0.74", "maximum": "13.99.99" }
+      }
+    ]
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/arcane-express.css"]
+}

@@ -1,0 +1,39 @@
+# Arcane Express
+
+*Don't leave the tavern without it!*
+
+This optional rule lets a spellcaster pay for consumed materials out of their purse and reserve coins for reusable components. Built for Foundry VTT 13.351, D&D 5e 5.2.5 and Midi-QOL 13.0.74.
+
+## Open an account
+
+Enable Midi-QOL, its dependencies, and Arcane Express in the world. Leave Midi workflow automation enabled. In **Configure Settings → Arcane Express**, choose **Ask the caster** (default), **Automatic debit**, **Request GM approval**, or **Suspend service**. NPCs are exempt unless enabled. Each user can turn payment notifications off.
+
+- **Revivify** costs 300 gp per cast. Approval reserves no funds. D&D 5e posts the charge with the spell’s resource consumption. Canceling before that step costs nothing. A missed attack or failed outcome after casting does not refund the charge. The system's resource refund includes the coin changes.
+- **Chromatic Orb** requires its own 50 gp deposit. Open the credit-card button on the actor sheet, choose **Deposit 50 gp**, then cast as often as needed. Trying to cast without coverage opens the account and stops that cast. The deposit stays out of the purse until withdrawn. It cannot cover a second spell.
+- **Withdraw** returns a spell’s full deposit. Each entry follows the spell’s item ID. If you replace or delete a spell, withdraw the old deposit and fund the new copy. Withdraw balances before uninstalling the module.
+
+GM authorization uses Foundry’s Query User permission and an active GM. A GM casting directly gets the prompt locally. A denial, closed prompt, unavailable GM, or expired request stops the cast. The request timeout is 60 seconds. Deposits and withdrawals are separate owner actions.
+
+## Pricing and scope
+
+The spell must have the Material property. Set **Cost** in gp and **Consumed** in the spell details. If Cost is blank or zero, the module recognizes a single fixed gp amount in the material description, including `50+ GP`. Clear the amount from the text as well to make the spell free. Legacy Revivify with a 100 gp field and 300 gp text uses 300 gp. No compendium edits are needed.
+
+Each cast uses one fixed amount and one consumption type. For variable or multiple prices without a configured total, the module stops and asks for a total. Set it before casting. For a spell with both reusable and consumed costs, configure the part to automate and handle the other part manually. Disable separate material-consuming macros or activity expenses for the same component.
+
+Applies to direct owned spell activities. Linked casts from other items, scrolls, riders and secondary activities with slot consumption disabled alongside a slot-consuming activity are excluded. Arcane Express uses the actor’s five standard coin denominations, makes change, and ignores coins in containers. Transfers and payments are guarded against overlapping writes on one client. Avoid editing the same purse simultaneously from multiple clients.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `module.json` | Foundry package and dependencies |
+| `scripts/main.mjs` | World settings, Midi authorization, GM query and D&D 5e consumption |
+| `scripts/banking.mjs` | Pricing, change, deposits and withdrawals |
+| `scripts/teller.mjs` | Account window, payment dialogs, standard and Tidy sheet controls |
+| `styles/arcane-express.css` | Card and account styling |
+| `tests/banking.test.mjs` | Portable Node tests |
+| `tools/build.py` | ZIP packaging and optional V13 test installation |
+
+Run `node --test tests/banking.test.mjs` and `python tools/build.py` from the repository. The ZIP in `dist/` contains just the manifest, scripts and styles. In the V13 workspace, `python tools/build.py --install-test` also copies those files into the sibling Foundry Test installation. Requires Python 3.12 for the test installation.
+
+An actor owner can also open savings with `game.modules.get("arcane-express").api.openAccount(actor)`. Deposits are stored as integer copper amounts under `flags.arcane-express.deposits` on the actor.

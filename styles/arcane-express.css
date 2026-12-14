@@ -1,0 +1,122 @@
+.application.arcane-express {
+  --ax-gold: #ffdb8c;
+  --ax-green: #084239;
+  max-width: 96vw;
+  border: 1px solid #ae8c51;
+}
+
+.application.arcane-express .window-header {
+  color: #faedc8;
+  background: #062c29;
+  border-bottom: 1px solid #ae8c51;
+}
+
+.application.arcane-express .window-header .window-icon {
+  color: var(--ax-gold);
+}
+
+.arcane-express .ax-card {
+  color: #fff8e4;
+  border-radius: 14px;
+  padding: 18px 22px;
+  background:
+    radial-gradient(ellipse at 105% -55%, #b3e3b733, transparent 69%),
+    repeating-radial-gradient(ellipse at 96% 127%, transparent 0 6px, #e6d69311 7px 8px),
+    linear-gradient(130deg, #062e2b, #105a48 62%, #062c29);
+  box-shadow: inset 0 0 0 4px #072e2b, inset 0 0 0 5px #d9bd788c, 0 3px 6px #0003;
+}
+
+.arcane-express .ax-brand {
+  font: bold 22px Georgia, serif;
+  letter-spacing: .025em;
+  color: var(--ax-gold);
+}
+
+.arcane-express .ax-brand i:last-child {
+  float: right;
+  font-size: 19px;
+}
+
+.arcane-express .ax-slogan {
+  font: italic 14px Georgia, serif;
+  margin: 3px 0 20px;
+}
+
+.arcane-express .ax-figures,
+.arcane-express .ax-ledger li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arcane-express .ax-figures small,
+.arcane-express .ax-holder {
+  color: var(--ax-gold);
+  font: bold 11px/1.5 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+}
+
+.arcane-express .ax-figures strong {
+  color: #fff8e4;
+  display: block;
+  font: bold 23px/1.2 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcane-express .ax-holder {
+  border-top: 1px solid #f5dc9555;
+  margin-top: 12px;
+  padding-top: 9px;
+  overflow-wrap: anywhere;
+}
+
+.arcane-express :is(.ax-ledger, .ax-request) {
+  margin: 16px 3px 5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.arcane-express :is(.ax-ledger, .ax-request) > strong {
+  font: bold 19px Georgia, serif;
+}
+
+.arcane-express .ax-ledger ul {
+  max-height: min(38vh, 360px);
+  overflow: auto;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.arcane-express .ax-ledger li {
+  margin: 0;
+  padding: 11px 2px;
+  border-top: 1px solid #ab905878;
+}
+
+.arcane-express .ax-ledger small {
+  display: block;
+  font-size: 12px;
+}
+
+.arcane-express .ax-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.arcane-express .ax-actions button {
+  font-size: 13px;
+  padding-inline: 10px;
+}
+
+.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"]) {
+  background: var(--ax-green);
+  color: #ffedc5;
+  border: 1px solid #ae8c51;
+}
+
+.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"]):hover {
+  background: #116451;
+}
