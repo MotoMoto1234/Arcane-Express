@@ -1,26 +1,9 @@
 import { ID, accounts, balance, deposited, gold, terms, transfer } from "./banking.mjs";
+import { card, escape } from "./card.mjs";
 
 let windows = new Map();
 let icon = "fa-solid fa-credit-card";
 let tidy;
-
-function escape(value) {
-  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-    .replaceAll("\"", "&quot;").replaceAll("'", "&#39;");
-}
-
-function card(actor, label, value, detail) {
-  return `<section class="ax-card">
-    <div class="ax-brand"><i class="fa-solid fa-hat-wizard"></i> Arcane Express
-      <i class="fa-solid fa-wand-magic-sparkles"></i></div>
-    <div class="ax-slogan">Don't leave the tavern without it!</div>
-    <div class="ax-figures">
-      <div><small>${label}</small><strong>${value}</strong></div>
-      <div><small>${detail}</small><strong>${gold(balance(actor))}</strong></div>
-    </div>
-    <div class="ax-holder">${escape(actor.name)}</div>
-  </section>`;
-}
 
 function options(title, width) {
   return {

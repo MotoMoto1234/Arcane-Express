@@ -15,44 +15,53 @@
   color: var(--ax-gold);
 }
 
-.arcane-express .ax-card {
-  color: #fff8e4;
-  border-radius: 14px;
-  padding: 18px 22px;
-  background:
-    radial-gradient(ellipse at 105% -55%, #b3e3b733, transparent 69%),
-    repeating-radial-gradient(ellipse at 96% 127%, transparent 0 6px, #e6d69311 7px 8px),
-    linear-gradient(130deg, #062e2b, #105a48 62%, #062c29);
-  box-shadow: inset 0 0 0 4px #072e2b, inset 0 0 0 5px #d9bd788c, 0 3px 6px #0003;
+.arcane-express .dialog-form {
+  min-height: 0;
 }
 
-.arcane-express .ax-brand {
-  font: bold 22px Georgia, serif;
-  letter-spacing: .025em;
-  color: var(--ax-gold);
+.arcane-express .dialog-content {
+  gap: 0;
+  min-height: 0;
+  overflow-y: auto;
 }
 
-.arcane-express .ax-brand i:last-child {
-  float: right;
-  font-size: 19px;
+.arcane-express .dialog-content > * {
+  flex: none;
 }
 
-.arcane-express .ax-slogan {
-  font: italic 14px Georgia, serif;
-  margin: 3px 0 20px;
+.arcane-express .ax-plastic {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 856 / 540;
+  border-radius: 4.35% / 6.9%;
+  border: 0;
+  box-shadow: 0 0 0 .7px #dbbc7a99, 0 6px 14px #0006;
 }
 
-.arcane-express .ax-figures,
-.arcane-express .ax-ledger li {
+.arcane-express .ax-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 16px 0 12px;
+  margin: 0 3px;
+  border-bottom: 1px solid #bda36661;
+}
+
+.arcane-express .ax-figures > div {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding-left: 5px;
+  overflow-wrap: anywhere;
 }
 
-.arcane-express .ax-figures small,
-.arcane-express .ax-holder {
+.arcane-express .ax-figures > div:last-child {
+  border-left: 1px solid #bda36661;
+  padding-left: 22px;
+}
+
+.arcane-express .ax-figures small {
   color: var(--ax-gold);
   font: bold 11px/1.5 system-ui, sans-serif;
   text-transform: uppercase;
@@ -62,19 +71,16 @@
 .arcane-express .ax-figures strong {
   color: #fff8e4;
   display: block;
-  font: bold 23px/1.2 Georgia, serif;
+  font: bold 21px/1.2 Georgia, serif;
   font-variant-numeric: tabular-nums;
 }
 
-.arcane-express .ax-holder {
-  border-top: 1px solid #f5dc9555;
-  margin-top: 12px;
-  padding-top: 9px;
-  overflow-wrap: anywhere;
+:is(.theme-light .arcane-express, .arcane-express.theme-light) .ax-figures :is(small, strong) {
+  color: var(--ax-green);
 }
 
 .arcane-express :is(.ax-ledger, .ax-request) {
-  margin: 16px 3px 5px;
+  margin: 12px 3px 5px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -91,6 +97,11 @@
 }
 
 .arcane-express .ax-ledger li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
   margin: 0;
   padding: 11px 2px;
   border-top: 1px solid #ab905878;

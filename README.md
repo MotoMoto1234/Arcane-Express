@@ -14,6 +14,12 @@ Enable Midi-QOL, its dependencies, and Arcane Express in the world. Leave Midi w
 
 GM authorization uses Foundry’s Query User permission and an active GM. A GM casting directly gets the prompt locally. A denial, closed prompt, unavailable GM, or expired request stops the cast. The request timeout is 60 seconds. Deposits and withdrawals are separate owner actions.
 
+## Your Arcane Express card
+
+Savings and payment dialogs show the same emerald card with the character’s name and a fictional 16-digit number. The number follows the world actor’s ID through renames, reloads and token changes. A copy or a new import with a different actor ID receives its own number. Coins and deposits still belong to the actor casting the spell.
+
+The first four digits are always `0020`. The remaining digits come from the actor ID. If two IDs generate the same number in a world, the active GM’s client saves an alternate number on the later actor under `flags.arcane-express.card`. The embossed “Member Since 1492 DR” is decorative.
+
 ## Pricing and scope
 
 The spell must have the Material property. Set **Cost** in gp and **Consumed** in the spell details. If Cost is blank or zero, the module recognizes a single fixed gp amount in the material description, including `50+ GP`. Clear the amount from the text as well to make the spell free. Legacy Revivify with a 100 gp field and 300 gp text uses 300 gp. No compendium edits are needed.
@@ -29,11 +35,13 @@ Applies to direct owned spell activities. Linked casts from other items, scrolls
 | `module.json` | Foundry package and dependencies |
 | `scripts/main.mjs` | World settings, Midi authorization, GM query and D&D 5e consumption |
 | `scripts/banking.mjs` | Pricing, change, deposits and withdrawals |
+| `scripts/card-number.mjs` | Stable actor numbers and collision handling |
+| `scripts/card.mjs` | Card artwork and personalized lettering |
 | `scripts/teller.mjs` | Account window, payment dialogs, standard and Tidy sheet controls |
 | `styles/arcane-express.css` | Card and account styling |
-| `tests/banking.test.mjs` | Portable Node tests |
+| `tests/` | Portable banking and card tests |
 | `tools/build.py` | ZIP packaging and optional V13 test installation |
 
-Run `node --test tests/banking.test.mjs` and `python tools/build.py` from the repository. The ZIP in `dist/` contains just the manifest, scripts and styles. In the V13 workspace, `python tools/build.py --install-test` also copies those files into the sibling Foundry Test installation. Requires Python 3.12 for the test installation.
+Run `node --test` and `python tools/build.py` from the repository. The ZIP in `dist/` contains just the manifest, scripts and styles. In the V13 workspace, `python tools/build.py --install-test` also copies those files into the sibling Foundry Test installation. Requires Python 3.12 for the test installation.
 
 An actor owner can also open savings with `game.modules.get("arcane-express").api.openAccount(actor)`. Deposits are stored as integer copper amounts under `flags.arcane-express.deposits` on the actor.

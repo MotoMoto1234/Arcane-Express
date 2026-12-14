@@ -1,5 +1,6 @@
 import { ID, deposited, gold, payment, release, reserve, terms } from "./banking.mjs";
 import { approve, openAccount, registerSheets } from "./teller.mjs";
+import { registerCardNumbers } from "./card-number.mjs";
 
 let authorizations = new WeakMap();
 let uses = new WeakSet();
@@ -139,6 +140,7 @@ Hooks.once("init", () => {
   game.modules.get(ID).api = { openAccount };
 });
 
+registerCardNumbers();
 registerSheets();
 Hooks.on("midi-qol.preItemRollV2", authorize);
 Hooks.on("dnd5e.preUseActivity", (activity, usage) => { uses.add(usage); });
