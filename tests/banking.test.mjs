@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { balance, deposited, payment, terms, transfer } from "../scripts/banking.mjs";
 
-globalThis.game = { i18n: { lang: "en" } };
+globalThis.game = { i18n: { lang: "en" }, settings: { get: () => [] } };
 
 function spell(cost, consumed, value = "", identifier = "") {
   return { type: "spell", system: { identifier, properties: new Set(["material"]), materials: { cost, consumed, value } } };
@@ -29,7 +29,7 @@ test("priced materials use the spell fields and recognize V13 compendium excepti
   assert.equal(terms(spell(0, true, "a diamond worth 300+ GP")).cp, 30000);
   assert.equal(terms(spell(100, true, "Diamonds worth 300gp", "revivify")).cp, 30000);
   assert.equal(terms(spell(100, true, "Diamonds worth 300gp", "other")).cp, 10000);
-  assert.deepEqual(terms(spell(0, false, "a diamond worth 50+ GP")), { cp: 5000, consumed: false });
+  assert.deepEqual(terms(spell(0, false, "a diamond worth 50+ GP")), { cp: 5000, consumed: false, source: "Material text" });
   assert.equal(terms(spell(0, true, "dust worth at least 1,500 gp")).cp, 150000);
   assert.equal(terms(spell(0, true, "a pinch of soot")), null);
   assert.equal(terms(spell(0, true, "50 gp each")).manual, true);

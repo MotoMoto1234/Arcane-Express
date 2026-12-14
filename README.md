@@ -20,9 +20,21 @@ Savings and payment dialogs show the same emerald card with the character’s na
 
 The first four digits are always `0020`. The remaining digits come from the actor ID. If two IDs generate the same number in a world, the active GM’s client saves an alternate number on the later actor under `flags.arcane-express.card`. The embossed “Member Since 1492 DR” is decorative.
 
+## Spellbook and pricing desk
+
+Use the credit-card button beside the spell filters in the core Spells tab or Tidy 5e’s Spellbook tab. It opens **Spell costs** for that actor. The original sheet header button opens **Spell savings**. Switch views inside the account window. Each user can hide the spellbook button in Arcane Express settings and reopen the sheet. The Tidy integration targets both Classic and Quadrone in 12.5.5.
+
+**Spell costs** lists directly owned spells with charges, deposits, waived costs or a price that needs review. Expand a row to see the material description and spell identifier. The GM can select **Set override** there or go to **Configure Settings → Arcane Express → Manage spell costs**.
+
+1. Select **+ Add override** and match a spell identifier such as `chromatic-orb` or its full name such as `Chromatic Orb`. Matching ignores case, extra spaces and apostrophe style.
+2. Enter the total in gp with up to two decimal places. A zero waives the cost. Choose the spell’s **Consumed** setting, **Charge per cast**, or **Reusable deposit**.
+3. Select **Save overrides** to apply the changes across the world. Cancel discards edits. Remove an entry and save to restore the next applicable price. Previously deposited funds remain withdrawable.
+
 ## Pricing and scope
 
-The spell must have the Material property. Set **Cost** in gp and **Consumed** in the spell details. If Cost is blank or zero, the module recognizes a single fixed gp amount in the material description, including `50+ GP`. Clear the amount from the text as well to make the spell free. Legacy Revivify with a 100 gp field and 300 gp text uses 300 gp. No compendium edits are needed.
+An identifier override takes priority over a name override. Either can explicitly price a spell that has incomplete component data. Otherwise, the spell must have the Material property. The module uses **Cost** in gp and **Consumed** in the spell details. Legacy Revivify with a 100 gp field and 300 gp text uses 300 gp.
+
+When Cost is blank or zero, the module looks for a single fixed price in the materials text. It accepts standard coin abbreviations and English coin names, including `50+ GP`, `1,000 gold pieces` and `2 copper pieces`. Unpriced materials remain free. The breakdown shows the source of each price. This lookup does not search the spell’s full description.
 
 Each cast uses one fixed amount and one consumption type. For variable or multiple prices without a configured total, the module stops and asks for a total. Set it before casting. For a spell with both reusable and consumed costs, configure the part to automate and handle the other part manually. Disable separate material-consuming macros or activity expenses for the same component.
 
@@ -34,12 +46,14 @@ Applies to direct owned spell activities. Linked casts from other items, scrolls
 | --- | --- |
 | `module.json` | Foundry package and dependencies |
 | `scripts/main.mjs` | World settings, Midi authorization, GM query and D&D 5e consumption |
-| `scripts/banking.mjs` | Pricing, change, deposits and withdrawals |
+| `scripts/banking.mjs` | Change, deposits and withdrawals |
+| `scripts/pricing.mjs` | Material prices, match priority and validation |
+| `scripts/overrides.mjs` | GM settings menu and editable world prices |
 | `scripts/card-number.mjs` | Stable actor numbers and collision handling |
 | `scripts/card.mjs` | Card artwork and personalized lettering |
 | `scripts/teller.mjs` | Account window, payment dialogs, standard and Tidy sheet controls |
 | `styles/arcane-express.css` | Card and account styling |
-| `tests/` | Portable banking and card tests |
+| `tests/` | Portable pricing, banking and card tests |
 | `tools/build.py` | ZIP packaging and optional V13 test installation |
 
 Run `node --test` and `python tools/build.py` from the repository. The ZIP in `dist/` contains just the manifest, scripts and styles. In the V13 workspace, `python tools/build.py --install-test` also copies those files into the sibling Foundry Test installation. Requires Python 3.12 for the test installation.

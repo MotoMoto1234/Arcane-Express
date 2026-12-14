@@ -85,7 +85,7 @@
   overflow-wrap: anywhere;
 }
 
-.arcane-express :is(.ax-ledger, .ax-request) > strong {
+.arcane-express :is(.ax-heading, .ax-request) > strong {
   font: bold 19px Georgia, serif;
 }
 
@@ -122,12 +122,144 @@
   padding-inline: 10px;
 }
 
-.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"]) {
+.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"], .ax-tabs button[aria-pressed=true], .ax-add, .ax-save),
+.application .inventory-element .middle button.ax-spellbook,
+.application [data-tab-contents-for=spellbook] button.ax-spellbook {
   background: var(--ax-green);
   color: #ffedc5;
   border: 1px solid #ae8c51;
 }
 
-.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"]):hover {
+.application.arcane-express :is(button[data-transfer="deposit"], button[data-action="approve"], .ax-add, .ax-save):hover,
+.application button.ax-spellbook:hover {
   background: #116451;
+}
+
+.application button.ax-spellbook {
+  display: inline-grid;
+  place-items: center;
+  align-self: center;
+  flex: none;
+  width: 2rem;
+  height: 1.8rem;
+  padding: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.application button.ax-spellbook i {
+  margin: 0;
+  color: inherit;
+}
+
+.arcane-express :is(.ax-tabs, .ax-heading, .ax-overrides footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.arcane-express :is(.ax-tabs, .ax-overrides footer) button {
+  flex: 1;
+}
+
+.arcane-express .ax-ledger details {
+  width: 100%;
+  min-width: 0;
+}
+
+.arcane-express :is(.ax-ledger, .ax-rules) summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+
+.arcane-express :is(.ax-ledger, .ax-rules) summary::before {
+  content: "▸";
+  color: #bc9751;
+}
+
+.arcane-express :is(.ax-ledger, .ax-rules) details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.arcane-express :is(.ax-ledger, .ax-rules) summary > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.arcane-express .ax-ledger details[open] summary {
+  margin-bottom: 9px;
+}
+
+.arcane-express .ax-edit-price,
+.arcane-express .ax-remove,
+.arcane-express .ax-add {
+  width: auto;
+  padding-inline: 12px;
+}
+
+.arcane-express .ax-overrides {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.arcane-express .ax-overrides p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.arcane-express .ax-rules {
+  max-height: 52vh;
+  overflow: auto;
+}
+
+.arcane-express .ax-rules:empty::before {
+  content: "No overrides yet. Add one to set a world price.";
+  display: block;
+  padding: 18px 8px;
+  text-align: center;
+  border: 1px dashed #ae8c5180;
+}
+
+.arcane-express .ax-rule {
+  padding: 12px;
+  border: 1px solid #ae8c5180;
+  border-radius: 6px;
+}
+
+.arcane-express .ax-rule + .ax-rule {
+  margin-top: 7px;
+}
+
+.arcane-express .ax-rule[open] {
+  background: #45897612;
+  border-color: #ae8c51;
+}
+
+.arcane-express .ax-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.arcane-express .ax-fields label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.arcane-express .ax-fields :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+
+.arcane-express .ax-overrides [role=alert] {
+  border-left: 3px solid #e8865b;
+  padding-left: 8px;
 }

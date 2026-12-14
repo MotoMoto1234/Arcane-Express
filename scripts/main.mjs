@@ -1,5 +1,6 @@
 import { ID, deposited, gold, payment, release, reserve, terms } from "./banking.mjs";
-import { approve, openAccount, registerSheets } from "./teller.mjs";
+import { approve, openAccount, refreshAccounts, registerSheets } from "./teller.mjs";
+import { registerPricing } from "./overrides.mjs";
 import { registerCardNumbers } from "./card-number.mjs";
 
 let authorizations = new WeakMap();
@@ -25,7 +26,7 @@ function offer(activity, usage) {
   if (activity.consumption?.spellSlot === false && item.system.activities.some(other => other.consumption.spellSlot)) return null;
   let quote = terms(item);
   if (!quote) return null;
-  if (quote.manual) throw new Error("This spell has a variable or unclear price. Set its total material cost in gp and check Consumed before casting.");
+  if (quote.manual) throw new Error("Unclear component price. Ask the GM to set a total under Manage spell costs before casting.");
   let original = actor.items.get(item.id);
   let current = terms(original);
   if (quote.cp !== current?.cp || quote.consumed !== current.consumed) throw new Error("Spell details changed. Cast again.");
@@ -122,6 +123,11 @@ function receipt(activity, usage) {
 }
 
 Hooks.once("init", () => {
+  registerPricing(refreshAccounts);
+  game.settings.register(ID, "spellbookButton", {
+    name: "Spellbook button", hint: "Show Arcane Express beside the spell filters on core and Tidy sheets. Reopen the sheet after changing this.",
+    scope: "client", config: true, type: Boolean, default: true
+  });
   game.settings.register(ID, "mode", {
     name: "Payment authorization",
     hint: "Choose who approves charges for consumed components. All active modes require a separate deposit for each reusable component.",

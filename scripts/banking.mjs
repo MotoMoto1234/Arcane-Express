@@ -1,5 +1,6 @@
+import { coins, resolvePrice } from "./pricing.mjs";
+
 export let ID = "arcane-express";
-let coins = { pp: 1000, gp: 100, ep: 50, sp: 10, cp: 1 };
 let depositsPath = `flags.${ID}.deposits`;
 let pending = new Map();
 
@@ -57,20 +58,13 @@ function currencyChanges(actor, purse) {
   return updates;
 }
 
+export function price(item) {
+  return resolvePrice(item, game.settings.get(ID, "overrides"));
+}
+
 export function terms(item) {
-  if (item?.type !== "spell" || !item.system.properties.has("material")) return null;
-  let { cost, consumed, value = "" } = item.system.materials;
-  let prices = Array.from(value.matchAll(/(?:^|[^\d.,])((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s*\+?\s*gp\b/gi),
-    match => Number(match[1].replaceAll(",", "")));
-  if (item.system.identifier === "revivify" && cost === 100 && prices[0] === 300 && consumed) cost = 300;
-  if (!cost && prices.length) {
-    if (prices.length !== 1 || /\b(each|per|for every)\b/i.test(value)) return { manual: true };
-    cost = prices[0];
-  }
-  if (!cost) return null;
-  let cp = Math.round(cost * 100);
-  if (!Number.isSafeInteger(cp) || cp <= 0 || Math.abs(cost * 100 - cp) > 1e-6) return { manual: true };
-  return { cp, consumed };
+  let quote = price(item);
+  return quote?.waived ? null : quote;
 }
 
 export function accounts(actor) {
