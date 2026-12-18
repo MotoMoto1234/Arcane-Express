@@ -1,3 +1,5 @@
+import { componentKey, componentPlans, defaultComponentRule } from "./defaults.mjs";
+
 export let coins = { pp: 1000, gp: 100, ep: 50, sp: 10, cp: 1 };
 
 export function normalize(value) {
@@ -80,8 +82,7 @@ export function rulingFor(item, desk) {
   if (same.length === 1 && !same[0].ambiguous && same[0].signature === fingerprint(item)) return same[0];
 }
 
-export function rulingPrice(rule) {
-  let source = "GM ruling";
+export function rulingPrice(rule, source = "GM ruling") {
   if (rule.mode === "waive") return { waived: true, source };
   let cp = asCopper(rule.amount, 100);
   let extra = asCopper(rule.extra, 100);
@@ -99,7 +100,7 @@ export function rulingPrice(rule) {
   if (rule.mode === "both") return { cp, consumed: true, hold: extra, source, ...policy };
   if (rule.mode === "choice") return { cp, consumed: false, unit: "mile", alternate: extra, source, ...policy };
   if (["reserve", "variable"].includes(rule.mode)) {
-    if (!["target", "participant", "corpse", "CR", "mile"].includes(rule.unit)) throw new Error("Choose a unit.");
+    if (!["target", "participant", "corpse", "Hit Die", "CR", "mile"].includes(rule.unit)) throw new Error("Choose a unit.");
     if (rule.mode === "variable" && rule.unit === "target" && rule.includeCaster) policy.includeCaster = true;
     return { cp, consumed: rule.mode === "variable", unit: rule.unit, source, ...policy };
   }
@@ -140,12 +141,17 @@ export function applyMinimum(quote) {
     cp: quote.floor - (quote.consumeDeposit ? spent : 0), minimumApplied: true };
 }
 
+export function quantityStep(quote) {
+  return quote.unit === "CR" && !quote.consumed ? 0.125 : 1;
+}
+
 export function totalPrice(quote, selection) {
   if (!quote?.unit) return quote;
   let { count, alternate } = selection ?? {};
-  if (!Number.isSafeInteger(count) || count < 1 || (alternate !== undefined && typeof alternate !== "boolean")
+  let step = quantityStep(quote);
+  if (typeof count !== "number" || !Number.isSafeInteger(count / step) || count < step || (alternate !== undefined && typeof alternate !== "boolean")
     || (alternate && !quote.alternate)) throw new Error("Choose a valid quantity and rate.");
-  let cp = count * (alternate ? quote.alternate : quote.cp);
+  let cp = Math.ceil(count * (alternate ? quote.alternate : quote.cp));
   if (!Number.isSafeInteger(cp)) throw new Error("Total cost is too large.");
   return { ...quote, cp, selection: { count, alternate: !!alternate } };
 }
@@ -182,6 +188,11 @@ export function resolvePrice(item, rules = [], desk, policy = {}) {
 }
 
 function automaticPrice(item, cost, consumed) {
+  let key = normalize(item.system.identifier);
+  if (Object.hasOwn(componentPlans, key) && componentKey(normalize(item.name)) === key) {
+    let rule = defaultComponentRule(key, item.system.source?.rules, fingerprint(item));
+    if (rule) return rulingPrice(rule, "Built-in default");
+  }
   let parsed = fromText(materialText(item));
   if (normalize(item.system.identifier) === "revivify" && cost === 100 && parsed?.cp === 30000 && consumed) {
     return { cp: 30000, consumed, source: "Legacy correction" };

@@ -1,4 +1,5 @@
 import { fingerprint, materialText, normalize, resolvePrice, rulingFor } from "./pricing.mjs";
+import { componentKey, componentPlans, componentPolicies } from "./defaults.mjs";
 
 let excluded = new Set(["chris-premades", "motos-meticulous-machinations", "gambits-premades", "midi-qol", "midi-item-showcase-community"]);
 let systemPacks = { "dnd5e.spells24": "SRD 5.2 · 2024", "dnd5e.spells": "SRD 5.1 · 2014" };
@@ -29,29 +30,13 @@ export function sources() {
 }
 
 let plans = {
-"instant-summons":["Named deposits","deposit",1000,0,"1,000 gp per object","Name the object when casting. Each sapphire stays committed until crushed or released by the GM."],
-"forbiddance":["Ritual","deposit",1000,0,"1,000 gp in savings","Standard casts reuse the deposit. Choose Complete permanent ritual on the final casting to spend it."],
-"magic-jar":["Container","deposit",500,0,"500 gp per container","Commit the deposit until the GM confirms whether the container was destroyed."],
-"compel-avarice":["Physical coin","deposit",1,0,"1 gold coin","Reserve the value of one gold coin."],
-"conjure-ferryman":["Physical coins","deposit",0.02,0,"2 copper coins","Reserve the value of two copper coins."],
-"warding-bond":["Quantity","deposit",100,0,"2 rings × 50 gp","Both rings are required. One deposit covers the pair."],
-"legend-lore":["Mixed costs","both",250,200,"250 gp + 4 × 50 gp","The incense is consumed. Keep the four ivory strips in savings."],
-"astral-projection":["Per target","variable",1100,0,"1,000 gp + 100 gp","Count each traveler, including the caster. Confirm the number when casting.","target"],
-"siphon-contamination":["Partial price","charge",5500,0,"500 gp + 5,000 gp","The imported price covers only the fluids. The geode is consumed too."],
-"forced-evolution":["Missed price","charge",250,0,"250 gold","The cocktail is consumed. The price is written as gold instead of gp."],
-"secret-chest":["Two items","deposit",5050,0,"5,000 gp + 50 gp","A single deposit covers the chest and its replica."],
-"clone":["Mixed costs","both",1000,2000,"1,000 gp + 2,000 gp","Only the diamond is consumed. The vessel stays in savings."],
-"create-undead":["Per corpse","reserve",150,0,"150 gp × corpses","Reserve one stone for every corpse.","corpse"],
-"greater-animate-dead":["Casting purpose","reserve",75,0,"75 gp × total CR","Use the total CR for new creatures. Reasserting control is free.","CR"],
-"undead-enthrallment":["Per corpse","reserve",500,0,"500 gp × corpses","Reserve one pot for every corpse.","corpse"],
-"deep-roots-of-the-moon":["Route choice","choice",50,500,"50 or 500 gp per mile","Use the lower rate within the Shadow Realm and the higher rate when crossing planes.","mile"],
-"sacrament-of-the-falling-fire":["Per creature","variable",100,0,"100 gp × participants","Confirm the number of participating creatures when casting.","participant"],
-"faerie-toast":["Check quantity","charge",100,0,"1 wine × 100 gp","The cups scale with the group. The price only applies to the wine."],
-"true-strike":["Equipment","waive",0,0,"Weapon worth 1 cp","The weapon is required equipment. Waive the Arcane Express payment and keep the weapon requirement."]
+  ...componentPlans,
+  "true-strike": ["Equipment", "waive", 0, 0, "Weapon worth 1 cp", "The weapon is required equipment. Waive the Arcane Express payment and keep the weapon requirement."]
 };
 let expected = {
+  "imprisonment": [500], "magnificent-mansion": [5],
   "instant-summons": [1000], "forbiddance": [1000], "magic-jar": [500],
-  "compel-avarice": [], "conjure-ferryman": [],
+  "compel-avarice": [], "conjure-ferryman": [], "create-magen": [500, 1500],
   "warding-bond": [50], "legend-lore": [250, 50], "astral-projection": [1000, 100],
   "siphon-contamination": [500, 5000], "forced-evolution": [250], "secret-chest": [5000, 50],
   "clone": [1000, 2000], "create-undead": [150], "greater-animate-dead": [75],
@@ -59,42 +44,54 @@ let expected = {
   "faerie-toast": [100], "true-strike": [1]
 };
 
-let recommendations = {
-  "astral-projection": { includeCaster: true },
-  "instant-summons": { commit: "named" },
-  "magic-jar": { commit: "single" },
-  "forbiddance": { purpose: "ritual" },
-  "greater-animate-dead": { purpose: "reassert" },
-  "clone": { commit: "multiple" },
-  "warding-bond": { commit: "multiple" },
-  "secret-chest": { commit: "single" }
-};
-
-let advisories = {
+let spellNotes = {
   "spellfire-storm": "Circle Casting integration is on hold. Ordinary casts remain exempt."
 };
+
+let aliases = new Map([
+  ["arcane-hand", ["arcane hand", "bigby's hand"]],
+  ["arcanists-magic-aura", ["arcanist's magic aura", "nystul's magic aura"]],
+  ["black-tentacles", ["black tentacles", "evard's black tentacles"]],
+  ["faithful-hound", ["faithful hound", "mordenkainen's faithful hound"]],
+  ["freezing-sphere", ["freezing sphere", "otiluke's freezing sphere"]],
+  ["instant-summons", ["instant summons", "drawmij's instant summons"]],
+  ["magnificent-mansion", ["magnificent mansion", "mordenkainen's magnificent mansion"]],
+  ["private-sanctum", ["private sanctum", "mordenkainen's private sanctum"]],
+  ["resilient-sphere", ["resilient sphere", "otiluke's resilient sphere"]],
+  ["secret-chest", ["secret chest", "leomund's secret chest"]],
+  ["telepathic-bond", ["telepathic bond", "rary's telepathic bond"]],
+  ["tiny-hut", ["tiny hut", "leomund's tiny hut"]]
+]);
+
+function harmlessMaterial(item, key, text) {
+  if (item.system.source?.rules !== "2024" || item.system.materials?.consumed) return false;
+  let name = normalize(item.name);
+  if (key === "confusion" && name === "confusion") return normalize(text) === "three nut shells";
+  return key === "true-strike" && name === "true strike"
+    && normalize(text) === "a weapon with which you have proficiency and that is worth 1+ cp";
+}
 
 export function inspect(item, policy = {}) {
   let text = materialText(item);
   let price = resolvePrice(item, [], undefined, policy);
   let key = normalize(item.system.identifier);
   let cost = Number(item.system.materials?.cost || 0);
-  let advisory = Object.hasOwn(advisories, key) ? advisories[key] : "";
+  let advisory = Object.hasOwn(spellNotes, key) ? spellNotes[key] : "";
   if (!item.system.properties.has("material")) {
+    if (!cost && harmlessMaterial(item, key, text)) return { warning: "", price };
     let warning = cost || text || advisory ? "Material is off. No payment applies, even with an override." : "";
     return { warning: [warning, advisory].filter(Boolean).join(" "), price };
   }
-  let keyByName = normalize(item.name).replace(/ \(legacy\)$/, "").replaceAll("'", "").replace(/[^a-z0-9]+/g, "-");
-  if (keyByName === "leomunds-secret-chest") keyByName = "secret-chest";
-  if (keyByName === "drawmijs-instant-summons") keyByName = "instant-summons";
+  let keyByName = componentKey(normalize(item.name));
   let amounts = Array.from(text.matchAll(/([\d,.]+)\s*\+?\s*(?:gp|gold|cp)\b/gi), m => Number(m[1].replaceAll(",", "")));
   let known = keyByName === key || key.endsWith("-" + keyByName) || !key;
+  if (["imprisonment", "magnificent-mansion"].includes(keyByName)) known &&= item.system.source?.rules === "2014";
   if (keyByName === "compel-avarice") known &&= /^a gold coin\.?$/i.test(text);
   if (keyByName === "conjure-ferryman") known &&= /^a couple of copper coins\.?$/i.test(text);
   let plan = known && Object.hasOwn(plans, keyByName) && JSON.stringify(amounts) === JSON.stringify(expected[keyByName])
     ? plans[keyByName] : null;
   if (plan && (price?.waived || plan[2] * 100 < policy.minimumCp && !price?.manual)) plan = null;
-  let suggestion = plan && Object.hasOwn(recommendations, keyByName) ? recommendations[keyByName] : {};
+  let suggestion = plan && Object.hasOwn(componentPolicies, keyByName) ? componentPolicies[keyByName] : {};
   if (!plan && (price?.manual || (!price && /\b(?:worth|costing)\s+(?:at least\s+)?\d/i.test(text)))) {
     plan = ["Check price", item.system.materials?.consumed ? "charge" : "deposit", "", "", "GM decision",
       "Check the quantities and consumption before entering the amount."];
@@ -125,10 +122,17 @@ export function classify(items, desk, overrides = [], policy = {}) {
     let stale = !saved && desk.rulings?.some(r => r.uuid === item.uuid);
     let collision = collisions.includes(id);
     let price = resolvePrice(item, overrides, { ...desk, collisions }, policy);
-    let warning = findings.warning || (collision ? "Another spell shares this identifier. Use a source ruling or a name override." : "");
-    return { item, match, price, warning, plan: findings.plan, suggestion: findings.suggestion, saved, stale, collision };
+    return { item, match, price, warning: findings.warning, plan: findings.plan, suggestion: findings.suggestion, saved, stale, collision };
   });
-  return { rows, collisions };
+  let advisories = rows.filter(row => row.warning);
+  for (let id of collisions) {
+    let names = byId.get(id);
+    if (names.size === 2 && aliases.get(id)?.every(name => names.has(name))) continue;
+    let members = rows.filter(row => row.match.id === id).sort((a, b) => a.item.name.localeCompare(b.item.name));
+    advisories.push({ id, members });
+  }
+  advisories.sort((a, b) => (a.id ?? a.match.name).localeCompare(b.id ?? b.match.name));
+  return { rows, collisions, advisories };
 }
 
 export async function scan(ids, progress) {

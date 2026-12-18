@@ -1,7 +1,7 @@
 import { ID, accounts, available, balance, castingTerms, commitments, deposited, gold, price, terms, transfer, withdrawalRule } from "./banking.mjs";
 import { reviewFunds } from "./commitments.mjs";
 import { card, escape } from "./card.mjs";
-import { applyMinimum, materialText, requiredDeposit, totalPrice } from "./pricing.mjs";
+import { applyMinimum, materialText, quantityStep, requiredDeposit, totalPrice } from "./pricing.mjs";
 import { editPrice } from "./overrides.mjs";
 import { canSend, sendMoney } from "./transfers.mjs";
 import { accountInvoices, assessEquipment, openInvoice } from "./equipment.mjs";
@@ -18,12 +18,14 @@ function options(title, width) {
 }
 
 export async function chooseQuantity(item, quote, held = 0, initial = 1) {
+  let step = quantityStep(quote);
+  let label = quote.unit === "Hit Die" ? "Target’s total Hit Dice" : quote.unit === "CR" ? "Total CR" : `Quantity (${escape(quote.unit)})`;
   let rates = quote.alternate ? `<label>Route<select name="rate"><option value="local">Shadow Realm · ${gold(quote.cp)} / mile</option><option value="planar">Across planes · ${gold(quote.alternate)} / mile</option></select></label>` : "";
   let read = form => ({ count: form.elements.count.valueAsNumber, alternate: form.elements.rate?.value === "planar" });
   let choice = await foundry.applications.api.DialogV2.wait({
     ...options("Confirm quantity", 410),
     content: `<div class="ax-quantity"><strong>${escape(item.name)}</strong>${rates}
-      <label>Quantity (${escape(quote.unit)})<input type="number" name="count" min="1" step="1" required value="${initial}"></label>
+      <label>${label}<input type="number" name="count" min="${step}" step="${step}" required value="${quote.unit === "Hit Die" ? "" : initial}"></label>
       <p class="ax-total"></p></div>`,
     buttons: [{ action: "cancel", label: "Cancel", default: true },
       { action: "continue", label: "Continue", callback: (_, button) => read(button.form) }],

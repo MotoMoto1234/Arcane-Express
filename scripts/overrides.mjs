@@ -66,7 +66,7 @@ export function overrideForm(close, item) {
   if (item) {
     let shared = game.settings.get(ID, "underwriting")?.collisions?.includes(normalize(item.system.identifier));
     let by = item.system.identifier && !shared ? "identifier" : "name";
-    let key = item.system.identifier || item.name;
+    let key = by === "identifier" ? item.system.identifier : item.name;
     let index = original.indexOf(matchingRule(item, shared ? original.filter(r => r.by === "name") : original));
     let row = rows()[index] ?? ruleRow({ by, key });
     if (index < 0) list.append(row);

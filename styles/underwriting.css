@@ -32,6 +32,7 @@
   & .ax-policy-note:empty {display:none}
   & .row {margin:0}
   & .row .spell {text-align:left}
+  & .ax-members {grid-column:1/-1; color:var(--dim); font-size:14px; overflow-wrap:anywhere}
   & .tip {max-width:50%;overflow-wrap:anywhere}
   & .row img {object-fit:cover}
   & .detail [hidden] {display:none!important}

@@ -1,6 +1,7 @@
 import { ID, componentPolicy, gold } from "./banking.mjs";
 import { escape, renderFace } from "./card.mjs";
 import { classify, scan, sources } from "./audit.mjs";
+import { planRule } from "./defaults.mjs";
 import { eligible, materialText, normalize, rulingPrice } from "./pricing.mjs";
 
 let modes = { deposit: "Reusable deposit", charge: "Charge per cast", both: "Charge and deposit", variable: "Variable charge",
@@ -23,7 +24,7 @@ function quoteText(quote) {
 function suggestion(row) {
   let { price, plan, saved } = row;
   if (saved) return saved;
-  if (plan) return { mode: plan[1], amount: plan[2], extra: plan[3], unit: plan[6], ...row.suggestion };
+  if (plan) return planRule(plan, row.suggestion);
   return { mode: price?.waived ? "waive" : price?.consumed ? "charge" : "deposit", amount: price?.cp ? price.cp / 100 : "" };
 }
 
@@ -36,14 +37,16 @@ function display(row) {
 function details(row) {
   let { item, plan, warning, stale, saved, price } = row;
   let data = suggestion(row);
-  let label = saved ? "Save changes" : plan && plan[2] !== "" ? "Accept recommendation" : "Save ruling";
+  let builtIn = price?.source === "Built-in default";
+  let label = saved ? "Save changes" : builtIn ? "Save as GM ruling" : plan && plan[2] !== "" ? "Accept recommendation" : "Save ruling";
   let body = `<div class="eyebrow">Material requirements</div>
     <blockquote>${escape(materialText(item) || "No material description")}</blockquote>
     ${warning ? `<p>${escape(warning)}</p>` : ""}
+    ${row.collision && eligible(item) ? "<p>This identifier is shared. Use a spell name override or save a ruling for this source.</p>" : ""}
     ${stale ? "<p>The source materials changed. Review the current spell before replacing the old ruling.</p>" : ""}
     <div class="math"><div><small>Imported cost</small><strong>${gold(Math.round((item.system.materials?.cost || 0) * 100))}</strong></div>
     <div><small>${plan ? "Calculation" : "Current price"}</small><strong>${escape(plan?.[4] ?? quoteText(price))}</strong></div>
-    <div><small>${saved ? "GM ruling" : "Proposed"}</small><strong>${escape(quoteText(display(row)))}</strong></div></div>
+    <div><small>${saved ? "GM ruling" : builtIn ? "Built-in default" : "Proposed"}</small><strong>${escape(quoteText(display(row)))}</strong></div></div>
     <p>${escape(plan?.[5] ?? "")} ${escape(price?.source?.endsWith("override") ? "A ruling here takes priority over your " + price.source.toLowerCase() + "." : "")}</p>`;
   let remove = saved || stale ? `<button type="button" data-uw="remove" class="flat">Remove ruling</button>` : "";
   if (!eligible(item)) return body + remove;
@@ -51,7 +54,7 @@ function details(row) {
     <div class="fields"><label><span>Payment type</span><select name="mode">${options(Object.entries(modes), data.mode)}</select></label>
     <label><span>Amount (gp)</span><input name="amount" type="number" required min=".01" step=".01" value="${escape(data.amount)}"></label>
     <label><span>Deposit (gp)</span><input name="extra" type="number" required min=".01" step=".01" value="${escape(data.extra || "")}"></label>
-    <label><span>Per</span><select name="unit">${options(["target", "corpse", "participant", "CR", "mile"].map(u => [u, u]), data.unit)}</select></label></div>
+    <label><span>Per</span><select name="unit">${options(["target", "corpse", "participant", "Hit Die", "CR", "mile"].map(u => [u, u]), data.unit)}</select></label></div>
     <div class="fields ax-policy">
       <label><span>Withdrawals</span><select name="withdrawal">${options([["inherit", "World setting"], ["free", "Owner may withdraw"], ["gm", "GM approval"]], data.withdrawal)}</select></label>
       <label><span>During a casting</span><select name="commit">${options([["none", "Reuse the deposit"], ["single", "Lock until GM review"], ["multiple", "Commit per casting"], ["named", "Named sapphires"]], data.commit)}</select></label>
@@ -96,10 +99,22 @@ function wireFields(form) {
   };
 }
 
+function sharedHTML({ id, members }) {
+  let names = [...new Set(members.map(row => row.item.name))];
+  return `<article class="ax-shared" data-record="${members[0].index}">
+    <button type="button" class="row" data-uw="shared">
+      <span class="spell"><span><b>${escape(id)}</b><small>${names.length} spell names</small></span></span>
+      <span class="tag" style="--t:#bfcbff">Shared ID</span>
+      <span class="price"><b>View spells</b><small>Use names for overrides</small></span>${icon("arrow-right")}
+      <span class="ax-members">${escape(names.join(" · "))}</span>
+    </button></article>`;
+}
+
 function rowHTML(row, open) {
+  if (row.members) return sharedHTML(row);
   let { item, saved, stale, warning, price, plan } = row;
-  let status = saved ? "Ruled" : stale ? "Changed" : warning && !eligible(item) ? "Material off" : plan?.[0]
-    ?? (row.collision ? "Shared ID" : warning ? "Advisory" : price ? "Priced" : "No cost");
+  let status = saved ? "Ruled" : stale ? "Changed" : price?.source === "Built-in default" ? price.source : warning && !eligible(item) ? "Material off" : plan?.[0]
+    ?? (warning ? "Advisory" : price ? "Priced" : "No cost");
   let color = saved ? "#87dfbd" : warning ? "#bfcbff" : plan ? "#f3cd86" : "#bccfc9";
   let how = saved || plan ? modes[suggestion(row).mode] : price?.source;
   let img = item.img && !/^(?:javascript|data):/i.test(item.img) ? `<img loading="lazy" src="${escape(item.img)}" alt="">` : "";
@@ -129,13 +144,18 @@ function welcome(desk) {
     <button class="primary" data-uw="scan">Begin audit ${icon("arrow-right")}</button></footer>`;
 }
 
-function needsReview(row) {
-  return !row.saved && eligible(row.item) && (row.plan || row.stale) && !row.price?.source.endsWith("override");
+export function needsReview(row) {
+  return !row.saved && eligible(row.item) && (row.stale || (row.plan && row.price?.source !== "Built-in default"))
+    && !row.price?.source?.endsWith("override");
 }
 
-function reviewKeys(rows) {
-  return rows.filter(row => row.plan || row.warning || row.stale).map(({ match, warning, suggestion, plan }) =>
+function reviewKeys(rows, advisories) {
+  let keys = rows.filter(row => row.plan || row.warning || row.stale).map(({ match, warning, suggestion, plan }) =>
     JSON.stringify([match.uuid, match.id, match.signature, warning, suggestion, plan?.[0]]));
+  for (let { id, members } of advisories) {
+    if (members) keys.push(JSON.stringify(["shared", id, [...new Set(members.map(row => row.match.name))].sort()]));
+  }
+  return keys;
 }
 
 export function registerUnderwriting(refresh) {
@@ -191,8 +211,8 @@ export function registerUnderwriting(refresh) {
           let status = root.querySelector("[role=status]");
           this.items = await scan(packs, title => { status.textContent = "Checking " + title + "…"; });
           if (!this.rendered) return;
-          let { rows, collisions } = classify(this.items, this.desk, [], componentPolicy());
-          await this.persist({ setup: "complete", packs, collisions, reviewed: reviewKeys(rows) });
+          let { rows, collisions, advisories } = classify(this.items, this.desk, [], componentPolicy());
+          await this.persist({ setup: "complete", packs, collisions, reviewed: reviewKeys(rows, advisories) });
           this.focusId = this.focusSpell ? normalize(this.focusSpell.name) : "";
           this.focusSpell = null;
           this.tab = this.focusId ? "all" : "review";
@@ -214,6 +234,13 @@ export function registerUnderwriting(refresh) {
         }
         let row = this.rows[Number(record)];
         if (!row) return;
+        if (action === "shared") {
+          this.tab = "all";
+          this.opened = null;
+          this.search = row.match.id;
+          this.sharedId = row.match.id;
+          return this.dashboard();
+        }
         if (action === "expand" || action === "later") {
           this.opened = action === "later" || this.opened === row.index ? null : row.index;
           return this.list(true);
@@ -250,13 +277,14 @@ export function registerUnderwriting(refresh) {
     }
 
     dashboard(message) {
-      let { rows } = classify(this.items, this.desk, game.settings.get(ID, "overrides"), componentPolicy());
+      let { rows, advisories } = classify(this.items, this.desk, game.settings.get(ID, "overrides"), componentPolicy());
       this.rows = rows.sort((a, b) => Number(!!needsReview(b)) - Number(!!needsReview(a)) || a.item.name.localeCompare(b.item.name));
       rows.forEach((row, i) => row.index = i);
-      let groups = { all: rows, review: rows.filter(needsReview), saved: rows.filter(r => r.saved), notes: rows.filter(r => r.warning) };
+      let groups = { all: rows, review: rows.filter(needsReview), saved: rows.filter(r => r.saved), notes: advisories };
       let titles = { all: "Spells checked", review: "Pricing reviews", saved: "Saved rulings", notes: "Advisories" };
       if (!message && this.tab === "review" && !groups.review.length) this.tab = "all";
       this.group = groups[this.tab];
+      if (this.tab !== "all" || this.search !== this.sharedId) this.sharedId = null;
       this.limit = 60;
       let root = this.panel;
       root.innerHTML = `<div class="banner"><div class="eyebrow">Arcane Express</div><h1>Underwriting report</h1>
@@ -271,6 +299,7 @@ export function registerUnderwriting(refresh) {
         <button class="push flat" data-uw="sources">Change sources</button><button class="primary" data-uw="finish">${icon("check")} Finish review</button></footer>`;
       root.querySelector("input").oninput = event => {
         this.search = normalize(event.target.value);
+        this.sharedId = null;
         this.limit = 60;
         this.opened = null;
         this.list();
@@ -280,7 +309,9 @@ export function registerUnderwriting(refresh) {
 
     list(keepScroll = false) {
       let box = this.panel.querySelector(".list");
-      let matches = this.group.filter(r => !this.search || r.match.name.includes(this.search) || r.match.id.includes(this.search));
+      let matches = this.group.filter(entry => this.sharedId ? entry.match.id === this.sharedId
+        : !this.search || (entry.members ?? [entry]).some(row =>
+        row.match.name.includes(this.search) || row.match.id.includes(this.search)));
       let scroll = box.scrollTop;
       box.innerHTML = matches.slice(0, this.limit).map(r => rowHTML(r, this.opened === r.index)).join("")
         || '<div class="empty">No spells in this view. Select Spells checked to browse the full list.</div>';
@@ -322,8 +353,9 @@ async function checkChanges(version) {
     let items = await scan(desk.packs, () => {});
     if (version !== revision || !game.user.isActiveGM || JSON.stringify(read()) !== JSON.stringify(desk)) return;
     let previous = new Set(desk.reviewed);
-    let { rows } = classify(items, desk, game.settings.get(ID, "overrides"), componentPolicy());
-    let changes = reviewKeys(rows.filter(row => needsReview(row) || row.warning)).filter(key => !previous.has(key) && !announced.has(key));
+    let { rows, advisories } = classify(items, desk, game.settings.get(ID, "overrides"), componentPolicy());
+    let changes = reviewKeys(rows.filter(row => needsReview(row) || row.warning), advisories)
+      .filter(key => !previous.has(key) && !announced.has(key));
     if (changes.length) {
       for (let key of changes) announced.add(key);
       ui.notifications.info(`Arcane Express · New or changed spell issues (${changes.length}). Open Underwriting to review.`);

@@ -36,6 +36,9 @@ function offer(activity, usage) {
   let quote = castingTerms(item);
   if (recall && quote?.commit !== "named") return null;
   if (!quote) return null;
+  if (quote.commit === "single" && item.system.identifier === "magic-jar" && item.system.source?.rules === "2014"
+    && activity.type === "save" && activity.id === "dnd5eactivity100"
+    && commitments(actor, item.id).some(entry => entry.activity === "dnd5eactivity000")) return null;
   if (quote.manual) throw new Error("Unclear component price. Ask the GM to review this spell in Underwriting or set a cost override.");
   let original = actor.items.get(item.id);
   let current = castingTerms(original);

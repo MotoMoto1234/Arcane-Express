@@ -42,6 +42,20 @@ test("startup and a burst of spell imports produce a single active-GM summary", 
   hooks.get("updateCompendium")(pack);
   await flush();
   assert.equal(notices.length, 1);
+  for (let name of ["Delay", "Chorus of the Lost", "Insect Plague"]) {
+    docs.push({ ...spell("a bell", "new-spell", name), _id: name });
+  }
+  for (let name of ["Arcane Hand", "Bigby's Hand"]) {
+    docs.push({ ...spell("a glove", "arcane-hand", name), _id: name });
+  }
+  hooks.get("updateCompendium")(pack);
+  await flush();
+  assert.equal(notices.length, 2);
+  assert.match(notices[1], /\(1\)/);
+  docs.reverse();
+  hooks.get("updateCompendium")(pack);
+  await flush();
+  assert.equal(notices.length, 2);
   hooks.get("updateCompendium")({ collection: "midi-qol.midiqol-sample-items" });
   game.user.isActiveGM = false;
   hooks.get("updateCompendium")(pack);
@@ -69,7 +83,26 @@ test("component floor is inclusive and never charges an unpriced spell", () => {
   assert.equal(resolvePrice(dagger, explicit), null);
 });
 
-test("casting purposes, target suggestion and exceptional deposits are opt-in", () => {
+test("standard ritual, sapphire and jar policies need no saved rulings and yield to overrides", () => {
+  for (let [name, key, value, gp, policy] of [
+    ["Forbiddance", "forbiddance", "ruby dust worth 1,000+ GP", 1000, { purpose: "ritual" }],
+    ["Drawmij’s Instant Summons", "instant-summons", "a sapphire worth 1,000+ GP", 1000, { commit: "named" }],
+    ["Magic Jar", "magic-jar", "a gem, crystal, or reliquary worth 500+ GP", 500, { commit: "single" }]
+  ]) {
+    let item = spell(value, key, name);
+    item.system.source = { rules: "2024" };
+    let quote = resolvePrice(item);
+    assert.deepEqual(quote, { cp: gp * 100, consumed: false, source: "Built-in default", ...policy });
+    let override = { by: "identifier", key, cost: gp, mode: "deposit" };
+    assert.deepEqual(resolvePrice(item, [override]), { cp: gp * 100, consumed: false, source: "Identifier override" });
+    item.system.materials.value += " for an alternate casting";
+    assert.notEqual(resolvePrice(item).source, "Built-in default");
+    item.system.properties.clear();
+    assert.equal(resolvePrice(item), null);
+  }
+});
+
+test("casting purposes, target suggestions and exceptional deposits follow the selected ruling", () => {
   let ritual = rulingPrice({ mode: "deposit", amount: 1000, purpose: "ritual", commit: "multiple" });
   assert.throws(() => castPrice(ritual));
   assert.equal(castPrice(ritual, { purpose: "standard" }).consumeDeposit, undefined);
@@ -77,6 +110,9 @@ test("casting purposes, target suggestion and exceptional deposits are opt-in", 
   let controlled = rulingPrice({ mode: "reserve", amount: 75, unit: "CR", purpose: "reassert" });
   assert.equal(castPrice(controlled, { purpose: "reassert" }).cp, 0);
   assert.equal(castPrice(controlled, { purpose: "standard", count: 4 }).cp, 30000);
+  assert.equal(castPrice(controlled, { purpose: "standard", count: 0.125 }).cp, 938);
+  assert.equal(castPrice(controlled, { purpose: "standard", count: 1.25 }).cp, 9375);
+  for (let count of [0, 0.1, "0.5", -0.125]) assert.throws(() => castPrice(controlled, { purpose: "standard", count }));
   let actor = { uuid: "Actor.a" }, targets = new Set([{ actor: { uuid: "Actor.b" } }]);
   let travel = rulingPrice({ mode: "variable", amount: 1100, unit: "target", includeCaster: true });
   assert.equal(suggestedCount(travel, targets, actor), 2);
