@@ -3,6 +3,11 @@
   "title": "Arcane Express",
   "description": "<strong>Don't leave the tavern without it!</strong> Pay for consumed spell components from your purse and keep separate deposits for reusable components.",
   "version": "0.6.1",
+  "url": "https://github.com/MotoMoto1234/Arcane-Express",
+  "manifest": "https://github.com/MotoMoto1234/Arcane-Express/releases/download/v0.6.1/module.json",
+  "download": "https://github.com/MotoMoto1234/Arcane-Express/releases/download/v0.6.1/arcane-express-v0.6.1.zip",
+  "readme": "https://github.com/MotoMoto1234/Arcane-Express/blob/main/README.md",
+  "bugs": "https://github.com/MotoMoto1234/Arcane-Express/issues",
   "authors": [{ "name": "MotoMoto1234" }],
   "compatibility": { "minimum": "13.351", "verified": "13.351", "maximum": "13" },
   "relationships": {

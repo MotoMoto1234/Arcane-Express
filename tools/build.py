@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1]
 manifest = json.loads((root / "module.json").read_text(encoding="utf-8"))
 package = manifest["id"]
-files = [Path("module.json")]
+files = [Path("module.json"), Path("LICENSE")]
 for folder in ("scripts", "styles"):
     files.extend(sorted(p.relative_to(root) for p in (root / folder).rglob("*") if p.is_file()))
 
