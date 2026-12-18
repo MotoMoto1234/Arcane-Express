@@ -116,6 +116,20 @@
   font-size: 12px;
 }
 
+.arcane-express .ax-commit {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-left: 2px solid #bc9959;
+  padding: 6px 10px;
+  background: #52907e18;
+  font-size: 14px;
+}
+
+.arcane-express .ax-commit button { width: auto; flex: none; }
+
 .arcane-express .ax-actions {
   display: grid;
   gap: 4px;

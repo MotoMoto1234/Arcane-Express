@@ -1,6 +1,6 @@
 import { gold, ID } from "./banking.mjs";
 import { escape } from "./card.mjs";
-import { matchingRule, validateRules } from "./pricing.mjs";
+import { matchingRule, normalize, validateRules } from "./pricing.mjs";
 
 let modes = { spell: "Use spell’s Consumed setting", charge: "Charge per cast", deposit: "Reusable deposit" };
 let matches = { identifier: "Spell identifier", name: "Spell name" };
@@ -45,7 +45,7 @@ export function overrideForm(close, item) {
   form.noValidate = true;
   form.innerHTML = `<div class="ax-heading"><strong>Spell cost overrides</strong>
       <button type="button" class="ax-add"><i class="fa-solid fa-plus"></i> Add override</button></div>
-    <p>These prices apply across the world. Identifiers take priority over names. Enter 0 gp to waive the cost.</p>
+    <p>Material prices apply only to direct spells requiring materials. Underwriting rulings take priority, followed by unambiguous identifiers and names. Enter 0 gp to waive both material costs and the casting minimum.</p>
     <div class="ax-rules"></div>
     <p role="alert" hidden></p>
     <footer class="form-footer">
@@ -64,9 +64,10 @@ export function overrideForm(close, item) {
   };
   for (let rule of original) list.append(ruleRow(rule));
   if (item) {
-    let by = item.system.identifier ? "identifier" : "name";
+    let shared = game.settings.get(ID, "underwriting")?.collisions?.includes(normalize(item.system.identifier));
+    let by = item.system.identifier && !shared ? "identifier" : "name";
     let key = item.system.identifier || item.name;
-    let index = original.indexOf(matchingRule(item, original));
+    let index = original.indexOf(matchingRule(item, shared ? original.filter(r => r.by === "name") : original));
     let row = rows()[index] ?? ruleRow({ by, key });
     if (index < 0) list.append(row);
     focus(row, "cost");

@@ -8,7 +8,7 @@ export function escape(value) {
     .replaceAll("\"", "&quot;").replaceAll("'", "&#39;");
 }
 
-function renderFace(holder, number) {
+export function renderFace(holder, number) {
   let repeat = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
   let star = (x, y, r) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0 -1 Q.1 -.12 .8 0 Q.1 .12 0 1 Q-.1 .12 -.8 0 Q-.1 -.12 0 -1Z"/>`;
   let rings = repeat(22, i => `<ellipse rx="${259 + i*4}" ry="${210 + i*3}" transform="rotate(${i*3})"/>`);

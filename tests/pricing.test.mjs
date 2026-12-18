@@ -24,7 +24,8 @@ test("parses fixed material prices in standard coins, including HTML and thousan
   }
   assert.equal(resolvePrice(spell("2 silver rings")), null);
   assert.equal(resolvePrice(spell("a feather")), null);
-  assert.equal(resolvePrice(spell("1,000 gp", 20)).cp, 2000);
+  assert.equal(resolvePrice(spell("1,000 gp", 20)).manual, true);
+  assert.equal(resolvePrice(spell("worth 250 gold, which the target consumes")).cp, 25000);
 });
 
 test("unclear prices require a decision, explicit totals resolve them", () => {
@@ -40,9 +41,14 @@ test("rules match full names or identifiers, with identifier priority and explic
   assert.deepEqual(resolvePrice(item, [nameRule, idRule]), { source: "Identifier override", cp: 2000, consumed: false });
   assert.equal(resolvePrice(item, [{ ...nameRule, mode: "spell" }]).consumed, false);
   assert.equal(resolvePrice(item, [{ ...nameRule, cost: 0 }]).waived, true);
-  assert.equal(resolvePrice(item, [{ ...nameRule, key: "Feast" }]).cp, 1500);
+  assert.equal(resolvePrice(item, [{ ...nameRule, key: "Feast" }]).manual, true);
   item.system.properties.clear();
-  assert.equal(resolvePrice(item, [idRule]).cp, 2000);
+  assert.equal(resolvePrice(item, [idRule]), null);
+  assert.equal(resolvePrice(item, [nameRule]), null);
+  item.system.properties.add("material");
+  for (let flag of ["cachedFor", "spellLevel"]) {
+    assert.equal(resolvePrice({ ...item, getFlag: (_, key) => key === flag }, [idRule]), null);
+  }
   assert.equal(resolvePrice({ ...item, type: "feat" }, [idRule]), null);
 });
 

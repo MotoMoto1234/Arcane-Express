@@ -2,7 +2,7 @@
   "id": "arcane-express",
   "title": "Arcane Express",
   "description": "<strong>Don't leave the tavern without it!</strong> Pay for consumed spell components from your purse and keep separate deposits for reusable components.",
-  "version": "0.2.2",
+  "version": "0.6.1",
   "authors": [{ "name": "MotoMoto1234" }],
   "compatibility": { "minimum": "13.351", "verified": "13.351", "maximum": "13" },
   "relationships": {
@@ -13,6 +13,9 @@
         "compatibility": { "minimum": "5.2.5", "verified": "5.2.5", "maximum": "5.99.99" }
       }
     ],
+    "recommends": [
+      { "id": "item-delete-check", "type": "module" }
+    ],
     "requires": [
       {
         "id": "midi-qol",
@@ -22,5 +25,5 @@
     ]
   },
   "esmodules": ["scripts/main.mjs"],
-  "styles": ["styles/arcane-express.css"]
+  "styles": ["styles/arcane-express.css", "styles/underwriting.css", "styles/equipment.css"]
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { balance, deposited, payment, terms, transfer } from "../scripts/banking.mjs";
+import { balance, deposited, payment, purseTransfer, terms, transfer } from "../scripts/banking.mjs";
 
 globalThis.game = { i18n: { lang: "en" }, settings: { get: () => [] } };
 
@@ -25,10 +25,30 @@ function customer(currency) {
   };
 }
 
+test("a transfer makes exact change and preserves both characters’ savings", async () => {
+  let sender = Object.assign(customer({ pp: 1, ep: 1, gp: 0, sp: 0, cp: 0 }), { id: "sender" });
+  let recipient = Object.assign(customer({ gp: 1, sp: 0, cp: 0 }), { id: "recipient" });
+  sender.getFlag().orb = { cp: 5000 };
+  recipient.getFlag().orb = { cp: 2000 };
+  let plan = purseTransfer(sender, recipient, 689);
+  assert.equal(balance(sender), 1050);
+  for (let { _id, ...changes } of plan) {
+    assert.ok(Object.keys(changes).every(key => key.startsWith("system.currency.")));
+    await (_id === sender.id ? sender : recipient).update(changes);
+  }
+  assert.equal(balance(sender), 361);
+  assert.equal(balance(recipient), 789);
+  assert.equal(deposited(sender, "orb"), 5000);
+  assert.equal(deposited(recipient, "orb"), 2000);
+  for (let invalid of [0, -1, 0.5, NaN, 362, "1"]) assert.throws(() => purseTransfer(sender, recipient, invalid));
+  assert.throws(() => purseTransfer(sender, sender, 1));
+  assert.throws(() => purseTransfer(sender, { ...recipient, system: { currency: { cp: Number.MAX_SAFE_INTEGER } } }, 1));
+});
+
 test("priced materials use the spell fields and recognize V13 compendium exceptions", () => {
   assert.equal(terms(spell(0, true, "a diamond worth 300+ GP")).cp, 30000);
   assert.equal(terms(spell(100, true, "Diamonds worth 300gp", "revivify")).cp, 30000);
-  assert.equal(terms(spell(100, true, "Diamonds worth 300gp", "other")).cp, 10000);
+  assert.equal(terms(spell(100, true, "Diamonds worth 300gp", "other")).manual, true);
   assert.deepEqual(terms(spell(0, false, "a diamond worth 50+ GP")), { cp: 5000, consumed: false, source: "Material text" });
   assert.equal(terms(spell(0, true, "dust worth at least 1,500 gp")).cp, 150000);
   assert.equal(terms(spell(0, true, "a pinch of soot")), null);
