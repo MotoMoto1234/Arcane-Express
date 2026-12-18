@@ -1,5 +1,12 @@
 # Arcane Express
 
+[![Foundry VTT 13.351](https://img.shields.io/badge/Foundry%20VTT-13.351-287D3C?style=for-the-badge&logo=foundryvirtualtabletop&logoColor=white)](#compatibility)
+[![D&D 5e 5.2.5](https://img.shields.io/badge/D%26D%205e-5.2.5-A12635?style=for-the-badge&logo=dungeonsanddragons&logoColor=white)](#compatibility)
+
+[![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/motomoto0295)
+
+[Install Arcane Express](#installation) · [0.6.1 prerelease notes](https://github.com/MotoMoto1234/Arcane-Express/releases/tag/v0.6.1) · [V13 wiki](https://github.com/MotoMoto1234/Arcane-Express/wiki) · [Player guide](https://github.com/MotoMoto1234/Arcane-Express/wiki/Player-Guide) · [GM guide](https://github.com/MotoMoto1234/Arcane-Express/wiki/GM-Guide) · [Report an issue](https://github.com/MotoMoto1234/Arcane-Express/issues)
+
 *Don't leave the tavern without it!*
 
 <p align="center"><img src="docs/arcane-express.svg" alt="The emerald Arcane Express card for a Game Master" width="360"></p>
@@ -12,11 +19,17 @@
 | *Chromatic Orb* | Deposit 50 gp in spell savings | Cast repeatedly. Withdraw the 50 gp when you no longer need coverage. |
 | *Legend Lore* | With the GM’s combined ruling, deposit 200 gp and approve 250 gp | Each cast spends 250 gp. The 200 gp stays in savings. |
 
-[Install v0.6.1](https://github.com/MotoMoto1234/Arcane-Express/releases/tag/v0.6.1) · [Player guide](https://github.com/MotoMoto1234/Arcane-Express/wiki/Player-Guide) · [GM guide](https://github.com/MotoMoto1234/Arcane-Express/wiki/GM-Guide) · [Troubleshooting](https://github.com/MotoMoto1234/Arcane-Express/wiki/Troubleshooting)
+> [!IMPORTANT]
+> **My release-testing pledge**<br>
+> I test every build in my live Foundry games before releasing it. Hotfixes are the only exception. This pledge applies to all of my Foundry modules.
 
-## Install the 0.6.1 prerelease
+## Compatibility
 
 Tested with **Foundry VTT 13.351**, **D&D 5e 5.2.5** and **Midi-QOL 13.0.74**. This build targets Foundry V13. Midi-QOL and its dependencies are required. Core character sheets and Tidy 5e Classic and Quadrone are supported.
+
+## Installation
+
+The public v0.6.1 prerelease uses the following manifest.
 
 1. Back up your world before testing. In Foundry Setup, go to **Add-on Modules → Install Module**.
 2. Paste this version-specific link into **Manifest URL** and choose **Install**.
